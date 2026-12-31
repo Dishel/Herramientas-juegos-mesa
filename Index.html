@@ -7,36 +7,48 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#1c1411;color:#fffaf0;font:17px/1.4 Fredoka,system-ui,sans-serif;padding:40px 20px}
+body{margin:0;min-height:100vh;color:#24123d;font:17px/1.4 Fredoka,system-ui,sans-serif;padding:36px 20px;
+  background:#ffd23f radial-gradient(#ffbe0b 22%,transparent 23%) 0 0/34px 34px}
 main{max-width:640px;margin:0 auto}
-h1{font-size:36px;line-height:1.1;margin:0 0 6px}
+header{text-align:center;margin-bottom:30px}
+h1{display:inline-block;font-size:34px;line-height:1.1;margin:0 0 14px;padding:12px 22px;background:#fff;border:4px solid #24123d;border-radius:24px;box-shadow:6px 6px 0 #24123d;transform:rotate(-2deg)}
 p{margin:0}
-.intro{color:#d9cbb8;margin-bottom:28px}
-.lista{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.opcion{display:flex;flex-direction:column;gap:6px;min-height:190px;justify-content:flex-end;padding:20px;border-radius:22px;text-decoration:none;color:inherit;border:3px solid transparent}
-.opcion b{font-size:23px;font-weight:600}
-.icono{font-size:46px;margin-bottom:auto}
-a.opcion:hover,a.opcion:focus-visible{border-color:#ffc928;outline:none}
-.clue{background:#c4161c}
-.pronto{background:transparent;border:3px dashed #6d5d52;color:#d9cbb8}
+.intro{font-size:20px;font-weight:600}
+.lista{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.opcion{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px;text-align:center;text-decoration:none;color:#fff;border:4px solid #24123d;border-radius:30px;box-shadow:0 8px 0 #24123d;transition:transform .15s}
+.opcion:hover{transform:translateY(-4px) rotate(1deg)}
+.opcion:active{transform:translateY(6px);box-shadow:0 2px 0 #24123d}
+.opcion:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.opcion b{font-size:25px;font-weight:600;line-height:1.15}
+.icono{display:grid;place-items:center;width:96px;height:96px;margin-bottom:6px;font-size:52px;background:#fff;border:4px solid #24123d;border-radius:50%}
+.jugar{margin-top:8px;padding:8px 30px;background:#fff;color:#24123d;font-weight:600;border:3px solid #24123d;border-radius:99px}
+.clue{background:#d7263d}
+.impostor{background:#5b2ec4}
+.opcion:hover .icono{animation:meneo .5s}
+@keyframes meneo{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Mis herramientas</h1>
-  <p class="intro">Elige cuál quieres abrir.</p>
+  <header>
+    <h1>🎲 Mis herramientas</h1>
+    <p class="intro">¿A qué jugamos hoy?</p>
+  </header>
   <nav class="lista">
 
     <a class="opcion clue" href="Clue/">
       <span class="icono" aria-hidden="true">🔍</span>
       <b>Libreta de detective</b>
-      <p>Descarta pustas y haz la acusación correcta en Clue.</p>
+      <p>Descarta pistas y haz la acusación correcta en Clue.</p>
+      <span class="jugar">Jugar</span>
     </a>
 
-    <a class="opcion" style="background:#0b6e8a" href="Impostor/">
-      <span class="icono" aria-hidden="true">✨</span>
+    <a class="opcion impostor" href="Impostor/">
+      <span class="icono" aria-hidden="true">🕵️</span>
       <b>Impostor</b>
-      <p>Define a los jugadores y descubre quien es el Impostor</p>
+      <p>Define a los jugadores y descubre quién es el impostor.</p>
+      <span class="jugar">Jugar</span>
     </a>
 
   </nav>

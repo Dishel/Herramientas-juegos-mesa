@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis herramientas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1c1411;color:#fffaf0;font:17px/1.4 Fredoka,system-ui,sans-serif;padding:40px 20px}
+main{max-width:640px;margin:0 auto}
+h1{font-size:36px;line-height:1.1;margin:0 0 6px}
+p{margin:0}
+.intro{color:#d9cbb8;margin-bottom:28px}
+.lista{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.opcion{display:flex;flex-direction:column;gap:6px;min-height:190px;justify-content:flex-end;padding:20px;border-radius:22px;text-decoration:none;color:inherit;border:3px solid transparent}
+.opcion b{font-size:23px;font-weight:600}
+.icono{font-size:46px;margin-bottom:auto}
+a.opcion:hover,a.opcion:focus-visible{border-color:#ffc928;outline:none}
+.clue{background:#c4161c}
+.pronto{background:transparent;border:3px dashed #6d5d52;color:#d9cbb8}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mis herramientas</h1>
+  <p class="intro">Elige cuál quieres abrir.</p>
+  <nav class="lista">
+
+    <a class="opcion clue" href="Clue/">
+      <span class="icono" aria-hidden="true">🔍</span>
+      <b>Libreta de detective</b>
+      <p>Descarta pustas y haz la acusación correcta en Clue.</p>
+    </a>
+
+    <a class="opcion" style="background:#0b6e8a" href="Impostor/">
+      <span class="icono" aria-hidden="true">✨</span>
+      <b>Impostor</b>
+      <p>Define a los jugadores y descubre quien es el Impostor</p>
+    </a>
+
+  </nav>
+</main>
+</body>
+</html>

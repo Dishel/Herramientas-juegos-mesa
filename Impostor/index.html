@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El Impostor</title>
+<meta name="theme-color" content="#4b2a9e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Impostor">
+<style>
+@font-face{font-family:'Lilita One';src:url(lilita.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:600;src:url(nunito600.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(nunito800.woff2) format('woff2')}
+:root{--bg:#4b2a9e;--line:#1d1140;--paper:#fff8e7;--sun:#ffd23f;--coral:#ff5d73;--mint:#4be0b0;--sky:#6fd0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg) radial-gradient(#ffffff1c 2px,transparent 2px) 0 0/24px 24px;color:#fff;font:600 17px/1.4 Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+main{max-width:420px;margin:0 auto;padding:22px 18px 40px}
+h1,h2,.word,.big,.timer{font-family:'Lilita One',Nunito,sans-serif;font-weight:400}
+h1{font-size:46px;line-height:1;text-align:center;text-shadow:0 5px 0 var(--line);transform:rotate(-3deg)}h1 span{color:var(--sun)}
+h2{font-size:32px;text-align:center;line-height:1.1;text-shadow:0 4px 0 var(--line);margin-bottom:6px}
+.sub{text-align:center}
+button,input{font:inherit;border:3px solid var(--line);border-radius:16px;background:var(--paper);color:var(--line)}
+button{cursor:pointer;padding:11px 16px;font-weight:800;box-shadow:0 5px 0 var(--line)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,.cover:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+input{padding:11px 14px;width:100%;min-width:0}
+.big{display:block;width:100%;background:var(--sun);font-size:23px;padding:15px;margin-top:22px}
+.sec{display:block;width:100%;margin-top:14px}
+.link{display:block;margin:28px auto 0;background:none;border:0;box-shadow:none;color:#e4d9ff}
+.row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.av{font-size:28px;width:40px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button[aria-pressed=true]{background:var(--mint)}
+label.t{display:block;margin:20px 0 8px;font-weight:800}
+.steps{display:flex;gap:8px;margin:20px 0}
+.steps i{flex:1;height:12px;border-radius:9px;background:#ffffff33;border:2px solid var(--line)}
+.steps i.on{background:var(--sun)}
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.deck button{aspect-ratio:3/4;padding:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;font-size:13px;position:relative;overflow-wrap:anywhere}
+.deck b{font-size:34px}
+.deck .all{grid-column:1/-1;aspect-ratio:auto;padding:14px;font-size:15px}
+.deck button[aria-pressed=true]{background:var(--mint);rotate:-3deg}
+.deck button[aria-pressed=true]::after{content:'✓';position:absolute;top:2px;right:7px}
+.card{background:var(--paper);color:var(--line);border:4px solid var(--line);border-radius:26px;padding:28px 18px;text-align:center;margin-top:22px;box-shadow:0 8px 0 var(--line),10px -6px 0 -2px var(--coral),-10px 4px 0 -2px var(--mint);animation:deal .4s ease-out}
+.word{font-size:40px;line-height:1.1;overflow-wrap:anywhere}
+.bad{color:#d61f45}
+.stage{position:relative;height:370px;margin-top:22px}
+.face,.cover{position:absolute;inset:0;border:4px solid var(--line);border-radius:28px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px}
+.face{background:var(--paper);color:var(--line);justify-content:flex-end;padding-bottom:40px;gap:8px;box-shadow:0 8px 0 var(--line)}
+.face.imp{background:#ffdbe1}
+.face .emo{font-size:64px}
+.cover{background:var(--coral) repeating-linear-gradient(45deg,#0000 0 18px,#ffffff30 18px 36px);justify-content:center;gap:12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:2}
+.cover.snap{transition:transform .25s}
+.badge{background:var(--paper);color:var(--line);border:4px solid var(--line);border-radius:50%;width:120px;height:120px;display:grid;place-items:center;font-size:62px}
+.tag{background:var(--line);border-radius:99px;padding:8px 16px;animation:bob 1.2s ease-in-out infinite}
+.timer{font-size:66px;text-align:center;text-shadow:0 5px 0 var(--line);margin-top:18px;font-variant-numeric:tabular-nums}
+.timer.bad{color:var(--coral)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.grid button{aspect-ratio:1;min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.grid b{font-size:42px}
+@keyframes deal{from{transform:translateY(30px) rotate(6deg);opacity:0}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const BANK={
+"Comida":"Tacos:tortilla,Pizza:horno,Sushi:arroz,Tamales:hoja,Hamburguesa:pan,Helado:frío,Pozole:caldo,Elote:grano,Chocolate:dulce,Palomitas:explotar,Enchiladas:salsa,Sandía:semillas,Pastel:velas,Guacamole:verde,Churros:azúcar,Hot dog:puesto,Quesadilla:derretir,Aguacate:hueso",
+"Animales":"Perro:lealtad,Gato:ronroneo,Elefante:memoria,Jirafa:altura,Tiburón:dientes,Pingüino:hielo,León:melena,Delfín:inteligente,Murciélago:noche,Caballo:galope,Canguro:bolsa,Pulpo:tinta,Búho:ojos,Cocodrilo:pantano,Ajolote:regenerar,Abeja:miel,Tortuga:lento,Oso:invierno",
+"Lugares":"Playa:arena,Hospital:batas,Escuela:recreo,Cine:oscuridad,Aeropuerto:maletas,Supermercado:carrito,Iglesia:campanas,Gimnasio:sudor,Biblioteca:silencio,Zoológico:jaulas,Estadio:gritos,Panteón:flores,Circo:carpa,Museo:antiguo,Restaurante:propina,Banco:fila,Parque:columpios,Cárcel:rejas",
+"Objetos":"Paraguas:lluvia,Espejo:reflejo,Reloj:manecillas,Escoba:polvo,Almohada:sueño,Celular:pantalla,Llaves:puerta,Cepillo:cerdas,Lentes:vista,Licuadora:ruido,Mochila:espalda,Vela:cera,Tijeras:cortar,Control remoto:sillón,Maleta:viaje,Piñata:palo,Martillo:clavo,Globo:aire",
+"Profesiones":"Doctor:receta,Bombero:manguera,Maestro:pizarrón,Chef:cocina,Piloto:altura,Dentista:sonrisa,Payaso:nariz,Astronauta:espacio,Policía:sirena,Mariachi:serenata,Carpintero:madera,Fotógrafo:flash,Veterinario:mascotas,Cartero:sobres,Mago:truco,Albañil:ladrillos,Abogado:juicio,Peluquero:tijeras",
+"Deportes":"Fútbol:portería,Básquetbol:canasta,Béisbol:bate,Natación:carril,Boxeo:guantes,Lucha libre:máscara,Tenis:raqueta,Voleibol:red,Ciclismo:pedales,Golf:hoyo,Surf:olas,Karate:cinta,Boliche:pinos,Ajedrez:tablero,Patinaje:equilibrio,Atletismo:pista,Esquí:nieve,Fútbol americano:casco",
+"Películas":"Titanic:barco,Shrek:pantano,Coco:recuerdo,Toy Story:juguetes,Jurassic Park:ámbar,Star Wars:galaxia,Harry Potter:varita,El Rey León:sabana,Frozen:hielo,Spider-Man:telaraña,Buscando a Nemo:océano,Rocky:entrenamiento,Avatar:azul,Matrix:píldora,Intensamente:emociones,Tiburón:playa,Volver al futuro:auto,Los Increíbles:familia",
+"Personajes":"Batman:murciélago,Superman:capa,Mickey Mouse:orejas,Bob Esponja:piña,Homero Simpson:donas,Pikachu:electricidad,Mario Bros:fontanero,El Chavo del 8:barril,Sherlock Holmes:lupa,Drácula:colmillos,Santa Claus:chimenea,Pinocho:mentira,Cenicienta:medianoche,Goku:cabello,Darth Vader:respiración,El Chapulín Colorado:antenas,La Llorona:río,Frankenstein:tornillos",
+"Historia":"Cleopatra:Egipto,Napoleón:estatura,Frida Kahlo:cejas,Miguel Hidalgo:campana,Benito Juárez:reforma,Emiliano Zapata:tierra,Albert Einstein:fórmula,Leonardo da Vinci:inventos,Cristóbal Colón:barcos,Pirámides:piedra,Dinosaurios:fósil,Vikingos:barbas,Revolución Mexicana:bigotes,Llegada a la Luna:huella,Imperio Romano:coliseo,Los mayas:calendario,El Titanic:iceberg,La imprenta:tinta"};
+const $=document.getElementById('app');
+let S={screen:'setup',step:0,names:['','',''],cats:Object.keys(BANK),v:2,imp:1,hint:0,mins:3,used:[]};
+try{const c=JSON.parse(localStorage.getItem('impostor'));if(c){if(!c.v)c.cats=Object.keys(BANK);Object.assign(S,c,{hint:+c.hint||0})}}catch(e){}
+let tick;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const ICON={"Comida":"🌮","Animales":"🦊","Lugares":"🏖️","Objetos":"☂️","Profesiones":"🧑‍🚀","Deportes":"⚽","Películas":"🎬","Personajes":"🦸","Historia":"🏛️"};
+const AV=['🦊','🐼','🐸','🐯','🐙','🦄','🐵','🐧','🦁','🐨','🦉','🐲','🐝','🐳','🦖'];
+const nm=i=>esc(S.names[i].trim()||'Jugador '+(i+1));
+const maxImp=()=>Math.max(1,Math.floor((S.names.length-1)/2));
+function save(){try{localStorage.setItem('impostor',JSON.stringify({names:S.names,cats:S.cats,imp:S.imp,v:2,hint:S.hint,mins:S.mins,used:S.used}))}catch(e){}}
+function start(){
+  S.imp=Math.min(S.imp,maxImp());S.hint=+S.hint;
+  const count=S.imp||1+rnd(maxImp());S.hintNow=S.hint===3?rnd(3):S.hint;
+  let pool=S.cats.flatMap(c=>BANK[c].split(',').map(w=>[c,...w.split(':')]));
+  let free=pool.filter(p=>!S.used.includes(p[1]));
+  if(!free.length){S.used=[];free=pool}
+  [S.cat,S.word,S.clue]=free[rnd(free.length)];S.used.push(S.word);
+  const ids=S.names.map((_,i)=>i);S.who=[];
+  for(let k=0;k<count;k++)S.who.push(ids.splice(rnd(ids.length),1)[0]);
+  S.turn=0;S.peeked=false;S.out=[];S.end=0;S.menu=false;S.first=rnd(S.names.length);S.screen='pass';save();
+}
+function render(){
+  clearInterval(tick);let h='';
+  if(S.screen==='setup'){
+    const steps=['¿Quiénes juegan?','Elige los mazos','Las reglas'];
+    h=`<h1>El <span>Impostor</span> 🎭</h1><div class="steps" role="img" aria-label="Etapa ${S.step+1} de 3">${steps.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div><h2>${steps[S.step]}</h2>`;
+    if(S.step===0)h+=`<p class="sub">${S.names.length} jugadores</p><div style="margin-top:14px">${S.names.map((n,i)=>`<div class="row"><span class="av">${AV[i]}</span><input data-n="${i}" value="${esc(n)}" placeholder="Jugador ${i+1}" maxlength="20" aria-label="Nombre del jugador ${i+1}">${S.names.length>3?`<button data-del="${i}" aria-label="Quitar">✕</button>`:''}</div>`).join('')}</div>${S.names.length<15?'<button class="sec" data-a="add">+ Agregar jugador</button>':''}`;
+    else if(S.step===1)h+=`<p class="sub">Toca las cartas que quieran usar.</p><div class="deck">${Object.keys(BANK).map(c=>`<button data-cat="${c}" aria-pressed="${S.cats.includes(c)}"><b>${ICON[c]}</b>${c}</button>`).join('')}<button class="all" data-a="all" aria-pressed="${Object.keys(BANK).every(c=>S.cats.includes(c))}">🎲 De todo: mezclar todos los mazos</button></div>`;
+    else h+=`<label class="t">🕵️ Impostores</label><div class="chips">${[1,2,3].map(n=>`<button data-imp="${n}" ${n>maxImp()?'disabled':''} aria-pressed="${Math.min(S.imp,maxImp())===n}">${n>maxImp()?'🔒 ':''}${n}</button>`).join('')}<button data-imp="0" aria-pressed="${S.imp===0}">🎲 Aleatorio</button></div><p style="margin-top:12px;font-size:14px">2 impostores desde 5 jugadores; 3 desde 7. En aleatorio, el número queda en secreto (con 3 o 4 jugadores siempre es 1).</p>
+    <label class="t">💡 Ayuda al impostor</label><div class="chips">${['Sin pista','Categoría','Pista secreta','🎲 Aleatorio'].map((t,n)=>`<button data-hint="${n}" aria-pressed="${+S.hint===n}">${t}</button>`).join('')}</div>
+    <label class="t">⏱️ Reloj</label><div class="chips">${[0,1,3,5].map(n=>`<button data-min="${n}" aria-pressed="${S.mins===n}">${n?n+' min':'Sin tiempo'}</button>`).join('')}</div>`;
+    h+=`<button class="big" data-a="${S.step<2?'fwd':'start'}">${S.step<2?'Siguiente ➜':'¡Repartir cartas! 🃏'}</button>${S.step?'<button class="sec" data-a="prev">Atrás</button>':''}`;
+  }else if(S.screen==='pass'){
+    const bad=S.who.includes(S.turn);
+    h=`<p class="sub">Carta ${S.turn+1} de ${S.names.length}</p><h2>${AV[S.turn]} ${nm(S.turn)}</h2><p class="sub">Que nadie más mire.</p>
+    <div class="stage"><div class="face${bad?' imp':''}">${bad?`<div class="emo">🕵️</div><div class="word bad">¡Eres el IMPOSTOR!</div><p>${S.hintNow===2?'Tu pista: <b>'+S.clue+'</b>':S.hintNow===1?'Categoría: '+S.cat:'Disimula y adivina la palabra.'}</p>`:`<div class="emo">${ICON[S.cat]}</div><p>${S.cat}</p><div class="word">${S.word}</div>`}</div>
+    <div class="cover snap" tabindex="0" role="button" aria-label="Desliza hacia arriba para ver tu palabra"><div class="badge">🎭</div><div class="word">TOP SECRET</div><div class="tag">👆 Desliza hacia arriba</div></div></div>
+    <button class="big" data-a="next" ${S.peeked?'':'disabled'}>${S.turn+1<S.names.length?'Pasar al siguiente ➜':'¡Empezar a jugar!'}</button>`;
+  }else if(S.screen==='play'){
+    h=`<h2>¡A jugar!</h2><div class="card"><p>Empieza</p><div class="word">${nm(S.first)}</div>${S.out.length?`<p>Eliminados: ${S.out.map(nm).join(', ')}</p>`:''}<p>Cada quien dice una pista corta, por turnos. Después de una o dos rondas, discutan y voten.</p></div>
+    ${S.mins?`<div class="timer" id="clock"></div><button class="sec" data-a="timer">${S.end?'Detener reloj':'Iniciar reloj'}</button><button class="sec" data-a="notime">Quitar el tiempo</button>`:''}
+    <button class="big" data-a="vote">Ir a la votación</button>`;
+  }else if(S.screen==='vote'){
+    h=`<h2>¿A quién acusan?</h2><p>Voten en voz alta y toquen al más votado.</p><div class="grid">${S.names.map((_,i)=>S.out.includes(i)?'':`<button data-acc="${i}"><b>${AV[i]}</b>${nm(i)}</button>`).join('')}</div><button class="big" data-a="back">Seguir discutiendo</button>`;
+  }else if(S.screen==='out'){
+    const hit=S.who.includes(S.acc);
+    h=`<h2 class="${hit?'':'bad'}">${nm(S.acc)} ${hit?'sí':'no'} era impostor</h2><div class="card"><p>Queda eliminado del juego.</p><p>${hit?'Todavía queda al menos un impostor.':'El impostor sigue entre ustedes.'}</p></div>
+    <button class="big" data-a="resume">Seguir jugando</button><button class="sec" data-a="finish">Terminar y revelar</button>`;
+  }else{
+    const hit=S.who.every(i=>S.out.includes(i));
+    h=`<h2 class="${hit?'':'bad'}">${hit?'¡Atrapado!':'Gana el impostor'}</h2><p>${nm(S.acc)} ${S.who.includes(S.acc)?'sí':'no'} era impostor.</p>
+    <div class="card"><p>${S.who.length>1?'Impostores':'Impostor'}</p><div class="word bad">${S.who.map(nm).join(', ')}</div>
+    ${S.shown?`<p>La palabra era</p><div class="word">${S.word}</div>`:`<p>${hit?'Última oportunidad: si adivina la palabra, gana.':'Gana el impostor.'}</p><button data-a="word">Mostrar la palabra</button>`}</div>
+    <button class="big" data-a="start">Otra ronda igual 🔁</button><button class="sec" data-a="home">Configurar nueva partida</button>`;
+  }
+  if(['pass','play','vote','out'].includes(S.screen))h+=S.menu?`<div class="card" ><p>¿Qué quieren hacer? La ronda actual se perderá.</p><button class="big" data-a="start">Reiniciar con otra palabra</button><button data-a="home" class="sec">Volver a los ajustes</button><button data-a="menu" class="sec">Cancelar</button></div>`:'<button class="link" data-a="menu">↻ Reiniciar juego</button>';
+  $.innerHTML=h;
+  if(S.screen==='play'){clock();tick=setInterval(clock,250)}
+}
+function clock(){const s=S.end?Math.max(0,Math.ceil((S.end-Date.now())/1000)):S.mins*60;const el=document.getElementById('clock');if(el){el.textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'¡Tiempo!';el.classList.toggle('bad',s<=10)}}
+$.addEventListener('input',e=>{const i=e.target.dataset.n;if(i!==undefined){S.names[i]=e.target.value;save()}});
+$.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.del!==undefined)S.names.splice(+d.del,1);
+  else if(d.cat){S.cats=S.cats.includes(d.cat)?S.cats.filter(c=>c!==d.cat):[...S.cats,d.cat];if(!S.cats.length)S.cats=[d.cat]}
+  else if(d.imp)S.imp=+d.imp;
+  else if(d.hint!==undefined)S.hint=+d.hint;
+  else if(d.min!==undefined)S.mins=+d.min;
+  else if(d.acc!==undefined){
+    S.acc=+d.acc;S.shown=false;S.end=0;S.out.push(S.acc);
+    const imps=S.who.filter(i=>!S.out.includes(i)).length,rest=S.names.length-S.out.length-imps;
+    S.screen=imps&&rest>imps?'out':'end';
+  }
+  else switch(d.a){
+    case'add':S.names.push('');break;
+    case'all':S.cats=Object.keys(BANK);break;
+    case'start':start();break;
+    case'menu':S.menu=!S.menu;break;
+    case'notime':S.mins=0;S.end=0;break;
+    case'back':S.screen='play';break;
+    case'resume':{const alive=S.names.map((_,i)=>i).filter(i=>!S.out.includes(i));S.first=alive[rnd(alive.length)];S.screen='play';break}
+    case'finish':S.screen='end';break;
+    case'fwd':S.step++;break;
+    case'prev':S.step--;break;
+    case'next':S.peeked=false;if(++S.turn>=S.names.length){S.screen='play';S.end=0}break;
+    case'timer':S.end=S.end?0:Date.now()+S.mins*60000;break;
+    case'vote':S.screen='vote';break;
+    case'word':S.shown=true;break;
+    case'home':S.screen='setup';S.step=0;S.menu=false;S.end=0;break;
+  }
+  save();render();if(!d.cat&&!d.imp&&d.min===undefined&&d.hint===undefined&&!['add','all','menu','timer','notime'].includes(d.a)&&d.del===undefined)scrollTo(0,0);
+});
+let drag=null;
+function move(c,y){c.style.transform=`translateY(${y}px)`;if(y<-200&&!S.peeked){S.peeked=true;$.querySelector('[data-a=next]').disabled=false}}
+function release(){if(!drag)return;drag.c.classList.add('snap');drag.c.style.transform='';drag=null}
+$.addEventListener('pointerdown',e=>{const c=e.target.closest('.cover');if(!c)return;drag={c,y:e.clientY};c.classList.remove('snap');c.setPointerCapture(e.pointerId)});
+$.addEventListener('pointermove',e=>{if(drag)move(drag.c,Math.max(-300,Math.min(0,e.clientY-drag.y)))});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>$.addEventListener(t,release));
+$.addEventListener('keydown',e=>{const c=e.target.closest('.cover');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();move(c,c.style.transform?0:-300);if(c.style.transform==='translateY(0px)')c.style.transform=''}});
+function boot(d){if(d&&d.screen){S={step:0,mins:3,out:[],...d};S.hintNow??=+S.hint||0}render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
